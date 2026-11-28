@@ -11,6 +11,7 @@ export const brand: SiteContent['brand'] = {
     'Diseñamos e implementamos software, integraciones y automatizaciones con IA alrededor de cómo trabaja tu empresa. Conectamos lo que ya usás, construimos lo que falta y dejamos la solución funcionando.',
   shortDescription: 'Software a medida, integraciones y automatización con IA. Rosario, Argentina.',
   services: ['Software a medida', 'Integraciones', 'Automatización', 'Agentes de IA'],
+  knowsAbout: ['Desarrollo de software a medida', 'Integración de sistemas', 'Automatización de procesos de negocio', 'Agentes de IA', 'WhatsApp Business API', 'Cloudflare Workers', 'E-commerce'],
   copyright: `${new Date().getFullYear()} GOTOXY. ROSARIO, ARGENTINA. TODOS LOS DERECHOS RESERVADOS`,
 }
 
@@ -56,7 +57,7 @@ export const clients: SiteContent['clients'] = {
   title: ['Cómo', 'Trabajamos'],
   seeMoreLabel: 'Agendar una charla',
   seeMoreHref: brand.bookingUrl,
-  seeMoreLogo: '',
+  seeMoreLogo: '/assets/logos/review-platform.svg',
   readLabel: 'Leer',
   closeLabel: 'Cerrar',
   testimonials: [
@@ -185,6 +186,23 @@ export const footer: SiteContent['footer'] = {
   copyright: brand.copyright,
 }
 
+export const ui: SiteContent['ui'] = {
+  homeLabel: 'Inicio',
+  primaryNavLabel: 'Principal',
+  languageLabel: 'Idioma',
+  menuToggleLabel: 'Abrir o cerrar el menú',
+  menuOpen: 'Menú',
+  menuClose: 'Cerrar',
+  closeCase: 'Cerrar caso',
+  nextProject: 'Siguiente proyecto',
+  replay: 'Ver de nuevo',
+  caseStudies: 'Casos',
+  caseStudy: 'Caso',
+  notFoundTitle: 'Caso no encontrado',
+  notFoundText: 'Caso no encontrado.',
+  backHome: 'Volver al inicio',
+}
+
 export const caseStudies: SiteContent['caseStudies'] = [
   {
     slug: 'japon-in-box',
@@ -226,7 +244,7 @@ export const caseStudies: SiteContent['caseStudies'] = [
       steps: [
         {
           title: 'Entra al sitio',
-          text: 'La landing presenta el restaurante y deja «Realizar un pedido» a un toque.',
+          text: 'La página de inicio presenta el restaurante y deja «Realizar un pedido» a un toque.',
           screen: '/assets/cases/japon-in-box/screens-mobile/japon-mob-01.jpg',
           height: 845,
           taps: [[327, 43]],
@@ -280,7 +298,7 @@ export const caseStudies: SiteContent['caseStudies'] = [
           taps: [[190, 941]],
         },
         {
-          title: 'Sigue al repartidor',
+          title: 'Sigue al cadete',
           text: 'Sigue la entrega en el mapa hasta que llega a la puerta.',
           screen: '/assets/cases/japon-in-box/journey/08-tracking.jpg',
           app: '/assets/cases/japon-in-box/journey/app/08-tracking.html',
@@ -338,7 +356,7 @@ export const caseStudies: SiteContent['caseStudies'] = [
         heading: 'Una plataforma que centraliza toda la operación',
         paragraphs: [
           'Instituto CAM necesitaba registrar y avisar a más de 3.000 alumnos antes de empezar clases. Por mail, nunca llegaban a tiempo.',
-          'Armamos todo el proceso de punta a punta: registro presencial con validación de documentos y cotejo automático contra la lista de la universidad, y el mail reemplazado por completo por WhatsApp, con usuario, contraseña y link de Zoom enviados por la API oficial de Meta.',
+          'Armamos todo el proceso de punta a punta: registro presencial con validación de documentos y cotejo automático contra la lista de la universidad, y el mail reemplazado por completo por WhatsApp, con usuario, contraseña y enlace de Zoom enviados por la API oficial de Meta.',
         ],
       },
       {
@@ -378,9 +396,9 @@ export const caseStudies: SiteContent['caseStudies'] = [
           'Los operadores de CAM auditan los registros y cotejan a cada alumno, comisión por comisión',
           'Con los alumnos cotejados, eligen las plantillas de WhatsApp, cargan los enlaces de Moodle y Zoom y envían la campaña a cada comisión',
           'También gestionan los pagos, en guaraníes, dólares y reales',
-          'En los reportes ven las estadísticas, los errores de las campañas y cada tipo de problema',
+          'En los informes ven las estadísticas, los errores de las campañas y cada tipo de problema',
         ],
-        words: ['Registro', 'Cotejo', 'Campañas', 'Pagos', 'Reportes'],
+        words: ['Registro', 'Cotejo', 'Campañas', 'Pagos', 'Informes'],
         problemBeats: [
           'Planillas cargadas a mano: duplicados y celulares sin formato',
           'Cada acceso y cada horario de clase, un WhatsApp a la vez',
@@ -438,5 +456,5 @@ export const caseStudies: SiteContent['caseStudies'] = [
   },
 ]
 
-export const siteEs: SiteContent = { brand, nav, hero, projects, clients, awards, cta, insights, footer, caseStudies }
+export const siteEs: SiteContent = { brand, nav, hero, projects, clients, awards, cta, insights, footer, ui, caseStudies }
 export default siteEs

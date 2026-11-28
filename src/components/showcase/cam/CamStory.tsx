@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CaseShowcase } from '@/content/site'
+import { useLanguage } from '@/i18n'
 import { gsap, prefersReducedMotion, ScrollTrigger } from '@/theme/motion'
 import { tokens } from '@/theme/tokens'
 import { HOLD, PTOTAL, SEEK, SEGMENTS } from './story/script'
@@ -14,7 +15,7 @@ import styles from './CamStory.module.css'
  * word per cut, records converging as particles and a burst of WhatsApp messages:
  *
  * 0. Problem, five beats: the sheet typed by hand (duplicates, bad phones), one WhatsApp at a
- *    time against 3.000, Moodle accounts by hand, payments on paper, copies nobody can trace.
+ *    time against 3,000, Moodle accounts by hand, payments on paper, copies nobody can trace.
  * 1–5. The real process: signup, cross-check by commission, WhatsApp campaigns with the Moodle
  *    class details, payments, reports with statistics, campaign errors and kinds of issue.
  * 6. Results: the whole platform, `story.stats` counting up.
@@ -26,6 +27,9 @@ import styles from './CamStory.module.css'
  * that element is the clock, the film follows it with a short catch-up (`filmScrubSec`), and the
  * segment buttons scroll to their cut. With reduced motion nothing plays: each segment shows a
  * composed still and the segment buttons switch between them.
+ *
+ * The screens follow the site language. The timeline types and counts text into the DOM, so a
+ * language switch must remount the story (the case page keys it by language), not re-render it.
  */
 
 const PROBLEM = 0
@@ -42,6 +46,7 @@ export function CamStory({
   className?: string
   scrollTrack?: HTMLElement | null
 }) {
+  const { lang } = useLanguage()
   const rootRef = useRef<HTMLElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const fillRefs = useRef<(HTMLSpanElement | null)[]>([])
@@ -130,7 +135,7 @@ export function CamStory({
     if (!armed || !root || !frame) return
     const built: { film?: FilmHandle } = {}
     const ctx = gsap.context(() => {
-      built.film = buildFilm(root, frame, story, setView, () => fillRefs.current, reduced)
+      built.film = buildFilm(root, frame, story, lang, setView, () => fillRefs.current, reduced)
     }, root)
     const handle = built.film
     if (!handle) return () => ctx.revert()
@@ -172,7 +177,7 @@ export function CamStory({
       ctx.revert()
     }
     // `start` only reads refs and `reduced` (fixed for the component's life)
-  }, [story, armed, driven, scrollTrack])
+  }, [story, lang, armed, driven, scrollTrack])
 
   // Focus: the first time the chapter becomes active it plays from the start; leaving it pauses,
   // and coming back carries on from that frame.

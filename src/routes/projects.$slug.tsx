@@ -37,7 +37,7 @@ function CaseStudyRoute({ study }: { study: CaseStudyContent }) {
 function NotFound() {
   const { content, lang } = useLanguage()
   useSeo({
-    title: `${lang === 'es' ? 'Caso no encontrado' : 'Case study not found'} | ${content.brand.name}`,
+    title: `${content.ui.notFoundTitle} | ${content.brand.name}`,
     description: content.brand.shortDescription,
     path: '/',
     lang,
@@ -45,9 +45,9 @@ function NotFound() {
   })
   return (
     <main className="container" style={{ paddingTop: 'var(--layout-navHeight)' }}>
-      <p className="t-body">{lang === 'es' ? 'Caso no encontrado.' : 'Case study not found.'}</p>
+      <p className="t-body">{content.ui.notFoundText}</p>
       <Link to="/" className="ulink">
-        {lang === 'es' ? 'Volver al inicio' : 'Back to home'}
+        {content.ui.backHome}
       </Link>
     </main>
   )

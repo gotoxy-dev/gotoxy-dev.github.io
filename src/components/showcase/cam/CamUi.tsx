@@ -1,28 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react'
-import {
-  camCampaign,
-  camChat,
-  camNav,
-  camPayment,
-  camReportBars,
-  camReportKpis,
-  camSheet,
-  camSignup,
-  camStudentKpis,
-  camStudents,
-  type CamTab,
-  type Tone,
-} from './camData'
+import { camCampaignStats, camReportBars, camTabs, useCamData, type CamTab, type Tone } from './camData'
 import styles from './CamUi.module.css'
 
 /**
- * Instituto CAM panel, redrawn as HTML with invented data (camData.ts). Every size is in em, so a
- * parent scales a whole screen by setting its font-size. Elements an animation drives carry a
- * `data-cam` hook (rows, pills, counters, progress fill, chat bubbles…).
+ * Instituto CAM panel, redrawn as HTML with invented data (camData.ts), in the site language.
+ * Every size is in em, so a parent scales a whole screen by setting its font-size. Elements an
+ * animation drives carry a `data-cam` hook (rows, pills, counters, progress fill, chat bubbles…).
  */
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
-const fmt = (n: number) => n.toLocaleString('es-PY')
 
 export function Pill({ tone = 'muted', children, hook }: { tone?: Tone; children: ReactNode; hook?: string }) {
   return (
@@ -69,14 +55,15 @@ export function Window({
   className?: string
   style?: CSSProperties
 }) {
+  const { nav } = useCamData()
   return (
     <div className={cx(styles.window, className)} style={style}>
       <div className={styles.bar}>
         <CamLogo light />
         <span className={styles.nav}>
-          {camNav.map((tab) => (
+          {camTabs.map((tab) => (
             <span key={tab} className={cx(styles.navItem, tab === active && styles.navActive)}>
-              {tab}
+              {nav[tab]}
             </span>
           ))}
         </span>
@@ -88,24 +75,23 @@ export function Window({
 }
 
 export function StudentsScreen({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { students } = useCamData()
   return (
-    <Window active="Alumnos" className={className} style={style}>
-      <h4 className={styles.h}>Alumnos</h4>
+    <Window active="students" className={className} style={style}>
+      <h4 className={styles.h}>{students.title}</h4>
       <div className={styles.kpis}>
-        {camStudentKpis.map((k) => (
+        {students.kpis.map((k) => (
           <Kpi key={k.label} {...k} />
         ))}
       </div>
       <div className={styles.card}>
-        <div className={styles.search}>Buscar por nombre, documento, teléfono…</div>
+        <div className={styles.search}>{students.search}</div>
         <div className={cx(styles.tr, styles.th)}>
-          <span>Nombre</span>
-          <span>Univ.</span>
-          <span>Comisión</span>
-          <span>Cotejo</span>
-          <span>Moodle</span>
+          {students.columns.map((c) => (
+            <span key={c}>{c}</span>
+          ))}
         </div>
-        {camStudents.map((s) => (
+        {students.rows.map((s) => (
           <div key={s.name} className={styles.tr} data-cam="row">
             <span className={styles.strong}>{s.name}</span>
             <span>{s.university}</span>
@@ -128,19 +114,21 @@ export function StudentsScreen({ className, style }: { className?: string; style
 }
 
 export function CampaignScreen({ className, style }: { className?: string; style?: CSSProperties }) {
-  const c = camCampaign
+  const { campaign: t, locale } = useCamData()
+  const c = camCampaignStats
+  const fmt = (n: number) => n.toLocaleString(locale)
   return (
-    <Window active="WhatsApp" className={className} style={style}>
-      <h4 className={styles.h}>Seguimiento de campaña</h4>
+    <Window active="whatsapp" className={className} style={style}>
+      <h4 className={styles.h}>{t.title}</h4>
       <div className={styles.card}>
         <div className={styles.row}>
-          <span className={styles.strong}>{c.name}</span>
+          <span className={styles.strong}>{t.name}</span>
           <Pill tone="green" hook="state">
-            Enviando
+            {t.state}
           </Pill>
         </div>
         <div className={styles.sequence}>
-          {c.messages.map((m, i) => (
+          {t.messages.map((m, i) => (
             <span key={m} className={styles.step}>
               <span className={styles.stepIndex}>{i + 1}</span>
               {m}
@@ -152,30 +140,31 @@ export function CampaignScreen({ className, style }: { className?: string; style
         </div>
         <div className={styles.row}>
           <span className={styles.muted}>
-            <b data-cam="sent">{fmt(c.sent)}</b> de {fmt(c.total)} aceptados
+            <b data-cam="sent">{fmt(c.sent)}</b> {t.of} {fmt(c.total)} {t.accepted}
           </span>
-          <span className={styles.muted}>Aceptación no significa entrega</span>
+          <span className={styles.muted}>{t.note}</span>
         </div>
       </div>
       <div className={styles.kpis}>
-        <Kpi value={fmt(c.delivered)} label="Entregados" tone="green" hook="delivered" />
-        <Kpi value={fmt(c.read)} label="Leídos" tone="blue" hook="read" />
-        <Kpi value={fmt(c.failed)} label="Fallidos" tone="red" />
-        <Kpi value="0" label="Pendientes" />
+        <Kpi value={fmt(c.delivered)} label={t.delivered} tone="green" hook="delivered" />
+        <Kpi value={fmt(c.read)} label={t.read} tone="blue" hook="read" />
+        <Kpi value={fmt(c.failed)} label={t.failed} tone="red" />
+        <Kpi value="0" label={t.pending} />
       </div>
     </Window>
   )
 }
 
 export function ReportScreen({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { report } = useCamData()
   return (
-    <Window active="WhatsApp" className={className} style={style}>
+    <Window active="whatsapp" className={className} style={style}>
       <div className={styles.row}>
-        <h4 className={styles.h}>Informe de envíos</h4>
-        <span className={styles.button}>Descargar PDF</span>
+        <h4 className={styles.h}>{report.title}</h4>
+        <span className={styles.button}>{report.download}</span>
       </div>
       <div className={styles.kpis}>
-        {camReportKpis.map((k) => (
+        {report.kpis.map((k) => (
           <Kpi key={k.label} {...k} />
         ))}
       </div>
@@ -194,16 +183,16 @@ export function ReportScreen({ className, style }: { className?: string; style?:
 }
 
 export function PaymentScreen({ className, style }: { className?: string; style?: CSSProperties }) {
-  const p = camPayment
+  const p = useCamData().payment
   return (
-    <Window active="Pagos" className={className} style={style}>
-      <h4 className={styles.h}>Nuevo pago</h4>
+    <Window active="payments" className={className} style={style}>
+      <h4 className={styles.h}>{p.title}</h4>
       <div className={styles.split}>
         <div className={styles.card}>
-          <Field label="Alumno" value={p.student} />
-          <Field label="Concepto" value={p.concept} />
-          <Field label="Importe" value={p.amount} />
-          <span className={styles.fieldLabel}>Recibido</span>
+          <Field label={p.studentLabel} value={p.student} />
+          <Field label={p.conceptLabel} value={p.concept} />
+          <Field label={p.amountLabel} value={p.amount} />
+          <span className={styles.fieldLabel}>{p.receivedLabel}</span>
           <div className={styles.received}>
             {p.received.map((r) => (
               <span key={r.method} className={styles.chip} data-cam="received">
@@ -211,19 +200,19 @@ export function PaymentScreen({ className, style }: { className?: string; style?
               </span>
             ))}
           </div>
-          <Field label="Cajera" value={p.cashier} />
+          <Field label={p.cashierLabel} value={p.cashier} />
         </div>
         <div className={styles.card}>
-          <span className={styles.strong}>Revisar antes de guardar</span>
+          <span className={styles.strong}>{p.reviewTitle}</span>
           <div className={styles.summary}>
-            <span>Concepto</span>
+            <span>{p.conceptLabel}</span>
             <span>{p.concept}</span>
-            <span>Queda debiendo</span>
+            <span>{p.owedLabel}</span>
             <span>{p.owed}</span>
           </div>
           <span className={styles.total}>{p.amount}</span>
           <span className={cx(styles.button, styles.buttonPrimary)} data-cam="save">
-            Guardar y enviar comprobante
+            {p.save}
           </span>
         </div>
       </div>
@@ -243,7 +232,7 @@ function Field({ label, value, hook }: { label: string; value: string; hook?: st
 }
 
 export function SignupForm() {
-  const s = camSignup
+  const s = useCamData().signup
   return (
     <div className={styles.signup}>
       <CamLogo />
@@ -253,7 +242,7 @@ export function SignupForm() {
         <Field key={f.label} label={f.label} value={f.value} hook="field" />
       ))}
       <span className={styles.field}>
-        <span className={styles.fieldLabel}>Telefone / WhatsApp</span>
+        <span className={styles.fieldLabel}>{s.phoneLabel}</span>
         <span className={styles.phoneField}>
           <span className={styles.prefix}>
             {s.phone.flag} {s.phone.prefix}
@@ -446,12 +435,13 @@ export function WaTyping({ hook }: { hook?: string }) {
 
 /** The bar at the bottom: emoji, the input, attach, camera, and the mic (send while typing) */
 export function WaComposer({ text, hook, sending }: { text?: string; hook?: string; sending?: boolean }) {
+  const { chat } = useCamData()
   return (
     <div className={styles.waComposer}>
       <span className={styles.waInput}>
         {icon(ICON.emoji)}
         <span className={styles.waInputText} data-cam={hook}>
-          {text ?? camChat.composer}
+          {text ?? chat.composer}
         </span>
         {icon(ICON.clip)}
         {icon(ICON.camera)}
@@ -462,11 +452,12 @@ export function WaComposer({ text, hook, sending }: { text?: string; hook?: stri
 }
 
 /** The student's chat with the institute: template message, Zoom link with its preview, receipt */
-export function Chat({ count = camChat.messages.length, typing = false }: { count?: number; typing?: boolean }) {
+export function Chat({ count, typing = false }: { count?: number; typing?: boolean }) {
+  const { chat } = useCamData()
   return (
-    <WaChat header={<WaHeader name={camChat.contact} status={camChat.status} verified />}>
-      <WaDay label={camChat.day} />
-      {camChat.messages.slice(0, count).map((m, i) => (
+    <WaChat header={<WaHeader name={chat.contact} status={chat.status} verified />}>
+      <WaDay label={chat.day} />
+      {chat.messages.slice(0, count ?? chat.messages.length).map((m, i) => (
         <span key={m.time + m.body} className={styles.waGroup} data-cam="bubble">
           <WaBubble tail={i === 0} time={m.time}>
             {m.link && (
@@ -502,20 +493,21 @@ export function Chat({ count = camChat.messages.length, typing = false }: { coun
 
 /** The spreadsheet of before: duplicated and missing cells */
 export function Sheet({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { sheet } = useCamData()
   return (
     <div className={cx(styles.sheet, className)} style={style}>
-      <div className={styles.sheetTitle}>{camSheet.title}</div>
+      <div className={styles.sheetTitle}>{sheet.title}</div>
       <div className={cx(styles.sheetRow, styles.sheetHead)}>
         <span />
-        {camSheet.columns.map((c) => (
+        {sheet.columns.map((c) => (
           <span key={c}>{c}</span>
         ))}
       </div>
-      {camSheet.rows.map((r, i) => (
+      {sheet.rows.map((r, i) => (
         <div key={i} className={styles.sheetRow} data-cam="sheet-row">
           <span className={styles.sheetIndex}>{i + 2}</span>
           {r.map((cell, j) => (
-            <span key={j} className={cx(!cell && styles.sheetEmpty, cell.startsWith('¿') && styles.sheetDoubt)}>
+            <span key={j} className={cx(!cell && styles.sheetEmpty, cell === sheet.unknown && styles.sheetDoubt)}>
               {cell}
             </span>
           ))}

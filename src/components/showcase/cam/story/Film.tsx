@@ -1,7 +1,6 @@
 import { memo, type CSSProperties, type ReactNode } from 'react'
 import type { CaseShowcase } from '@/content/site'
-import { camStudents } from '../camData'
-import { camChat } from '../camData'
+import { camData, useCamData } from '../camData'
 import {
   CampaignScreen,
   Chat,
@@ -17,7 +16,7 @@ import {
   WaHeader,
 } from '../CamUi'
 import { seeded, setX } from './script'
-import { storyCashSheet, storyHookTarget, storyListSheet, storyVersions } from './storyData'
+import { storyHookTarget, useStoryData } from './storyData'
 import {
   AssignCard,
   AuditScreen,
@@ -135,8 +134,8 @@ const TICKETS = Array.from({ length: 6 }, (_, i) => ({
   z: 10 + rand() * 70,
   rz: (rand() - 0.5) * 50,
 }))
-/** Problem, copies of the list: tiled one under the other (Excel's "Organizar todo"), the note beside them */
-const VERSIONS = storyVersions.map((_, i) => ({ x: layout.versions.x, y: (i - 1) * 24, z: 0 }))
+/** Problem, copies of the list: tiled one under the other (Excel's "Arrange all"), the note beside them */
+const VERSIONS = Array.from({ length: 3 }, (_, i) => ({ x: layout.versions.x, y: (i - 1) * 24, z: 0 }))
 
 /** Where a ring phone stands (its message lands there) */
 export const ringSpot = (i: number) => RING[i % RING.length]
@@ -147,12 +146,8 @@ export const versionSpots = VERSIONS
 const PANEL = { w: 150, h: 96, fs: 2.1 }
 const PHONE = { w: 45, h: 96, fs: 2 }
 
-const hookContacts = camStudents.slice(0, 3).map((s) => s.name)
-export const hookMessage = (name: string) =>
-  `Olá, ${name.split(' ')[0]}! Seu acesso ao campus virtual: usuário e senha abaixo. Qualquer dúvida, responda esta mensagem.`
-export const hookNames = hookContacts
-
-const fmt = new Intl.NumberFormat('es-PY')
+/** The students the operator writes to one by one (names are the same in every language) */
+export const hookNames = camData.es.students.rows.slice(0, 3).map((s) => s.name)
 
 interface FilmProps {
   story: CaseShowcase['story']
@@ -203,23 +198,25 @@ export const Film = memo(function Film({ story }: FilmProps) {
 
 /* 0 · problem: the hand-typed sheet, one WhatsApp at a time, Moodle by hand, paper, untraceable copies */
 function ProblemSet() {
+  const { chat, locale } = useCamData()
+  const { hook, listSheet, cashSheet } = useStoryData()
   return (
     <FilmSet index={0}>
       <Place {...layout.sheet} fs={3.2} film="hook-sheet" screen>
-        <ExcelWindow sheet={storyListSheet} />
+        <ExcelWindow sheet={listSheet} />
       </Place>
 
       <Place {...layout.hookPhone} ry={-12} w={PHONE.w} h={PHONE.h} fs={PHONE.fs} film="hook-phone" screen>
         <Phone className={styles.fill}>
-          {hookContacts.map((name, i) => (
+          {hookNames.map((name, i) => (
             <div key={name} className={styles.cover} data-film="hook-page">
               <WaChat
-                header={<WaHeader name={name} status="online" initial={name[0]} />}
+                header={<WaHeader name={name} status={hook.online} initial={name[0]} />}
                 composer={<WaComposer text=" " hook="hook-composer" sending />}
               >
-                <WaDay label={camChat.day} />
+                <WaDay label={chat.day} />
                 <WaBubble out tail time={`09:${String(40 + i).padStart(2, '0')}`} hook="hook-sent">
-                  {hookMessage(name)}
+                  {hook.message(name)}
                 </WaBubble>
               </WaChat>
             </div>
@@ -229,7 +226,7 @@ function ProblemSet() {
       <Place {...layout.hookCount} fs={1} film="hook-counter">
         <span className={styles.hookCount}>
           <span data-film="hook-count">0</span>
-          <span className={styles.hookTotal}> / {fmt.format(storyHookTarget)}</span>
+          <span className={styles.hookTotal}> / {storyHookTarget.toLocaleString(locale)}</span>
         </span>
       </Place>
       <Place x={layout.hookCount.x} y={36} z={-10} fs={1} film="hook-clock">
@@ -247,7 +244,7 @@ function ProblemSet() {
       </Place>
 
       <Place x={layout.paper.x - 14} fs={3} film="xl-cash" screen>
-        <ExcelWindow sheet={storyCashSheet} />
+        <ExcelWindow sheet={cashSheet} />
       </Place>
       <Place x={layout.paper.x + 48} y={-10} z={8} fs={2.2} film="win-calc">
         <WinCalculator />
@@ -269,6 +266,7 @@ function ProblemSet() {
 
 /* 1 · signup: the student's phone fills the form, signups pour into the students panel */
 function SignupSet() {
+  const { today } = useStoryData()
   return (
     <FilmSet index={1}>
       <Place {...layout.students} w={PANEL.w} h={PANEL.h} fs={PANEL.fs} film="students" screen>
@@ -278,7 +276,7 @@ function SignupSet() {
         <span className={styles.badge}>
           <span className={styles.badgeDot} />
           <b data-film="signup-today">0</b>
-          <span className={styles.badgeLabel}>hoy</span>
+          <span className={styles.badgeLabel}>{today}</span>
         </span>
       </Place>
       {RECORDS.map((r, i) => (

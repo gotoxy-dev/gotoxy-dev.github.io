@@ -689,7 +689,7 @@ function setupMobileJourney(root: HTMLElement, steps: CaseJourneyStep[], animate
 }
 
 export function CaseStudy({ study }: { study: CaseStudyContent }) {
-  const { content: { caseStudies, cta }, lang } = useLanguage()
+  const { content: { caseStudies, cta, ui }, lang } = useLanguage()
   /** Contact button that closes every case (the landing's CTA button: same label and link) */
   const contact = (
     <a href={cta.button.href} target="_blank" rel="noreferrer" className={`${styles.contact} tap-area`}>
@@ -697,8 +697,8 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
     </a>
   )
   const navigate = useNavigate()
-  const nextLabel = lang === 'es' ? 'Siguiente proyecto' : 'Next project'
-  const replayLabel = lang === 'es' ? 'Ver de nuevo' : 'Watch again'
+  const nextLabel = ui.nextProject
+  const replayLabel = ui.replay
   const revealRef = useReveal<HTMLDivElement>({ immediate: true })
   const rootRef = useRef<HTMLDivElement | null>(null)
   const stackVideoRef = useRef<HTMLVideoElement | null>(null)
@@ -898,7 +898,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
         to="/"
         resetScroll={false}
         className={`${styles.close} tap-area`}
-        aria-label={lang === 'es' ? 'Cerrar caso' : 'Close case study'}
+        aria-label={ui.closeCase}
         {...fade}
       >
         <CloseIcon />
@@ -1042,7 +1042,8 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
           <>
             <section className={styles.section} style={cssVars({ zIndex: 2 })}>
               <div className={styles.bg} data-visual="1">
-                <visuals.Story story={showcase.story} active={chapter === 1} scrollTrack={filmTrack} />
+                {/* keyed by language: the film types text into its DOM, so a switch remounts it */}
+                <visuals.Story key={lang} story={showcase.story} active={chapter === 1} scrollTrack={filmTrack} />
               </div>
             </section>
             {/* the scroll that plays the film: the story stays pinned above it until the results arrive */}
@@ -1121,7 +1122,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
             <>
               <StackReveal section={1}>
                 <div ref={stackStoryRef}>
-                  <visuals.Story story={showcase.story} active={stackStoryOn} />
+                  <visuals.Story key={lang} story={showcase.story} active={stackStoryOn} />
                 </div>
               </StackReveal>
               <StackReveal className={styles.stackBlock}>

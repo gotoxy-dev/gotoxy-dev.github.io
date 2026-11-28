@@ -12,7 +12,7 @@ const DESKTOP_QUERY = `(min-width: ${tokens.breakpoints.lg}px)`
 const external = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})
 
 export function Navbar() {
-  const { content: { nav }, lang, setLang } = useLanguage()
+  const { content: { nav, ui }, lang, setLang } = useLanguage()
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
   const burgerRef = useRef<HTMLButtonElement>(null)
@@ -98,13 +98,13 @@ export function Navbar() {
     <>
       <header className={`${styles.nav} ${solid ? styles.solid : ''}`}>
         <div className={styles.inner}>
-          <Link to="/" className={`${styles.logo} tap-area`} aria-label="Home" onClick={() => setOpen(false)}>
+          <Link to="/" className={`${styles.logo} tap-area`} aria-label={ui.homeLabel} onClick={() => setOpen(false)}>
             <Logo />
           </Link>
 
-          <nav className={`${styles.menu} ${itemsHidden ? styles.itemsHidden : ''}`} aria-label="Primary">
+          <nav className={`${styles.menu} ${itemsHidden ? styles.itemsHidden : ''}`} aria-label={ui.primaryNavLabel}>
             {/* language switch, as on gotoxy.dev */}
-            <span className={`${styles.langs} ${styles.item}`} style={{ '--i': 0 } as React.CSSProperties} role="group" aria-label="Language">
+            <span className={`${styles.langs} ${styles.item}`} style={{ '--i': 0 } as React.CSSProperties} role="group" aria-label={ui.languageLabel}>
               {LANGS.map((l) => (
                 <button
                   key={l}
@@ -134,18 +134,18 @@ export function Navbar() {
           <button
             ref={burgerRef}
             className={`${styles.burger} ${open ? styles.open : ''} tap-area`}
-            aria-label={lang === 'es' ? 'Abrir o cerrar el menú' : 'Toggle menu'}
+            aria-label={ui.menuToggleLabel}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? (lang === 'es' ? 'Cerrar' : 'Close') : (lang === 'es' ? 'Menú' : 'Menu')}
+            {open ? ui.menuClose : ui.menuOpen}
           </button>
         </div>
       </header>
 
       {/* closed: off screen and inert, so its links are neither focusable nor read */}
       <div className={`${styles.overlay} ${open ? styles.open : ''}`} aria-hidden={!open} inert={!open}>
-        <span className={styles.langs} role="group" aria-label="Language">
+        <span className={styles.langs} role="group" aria-label={ui.languageLabel}>
           {LANGS.map((l) => (
             <button key={l} type="button" className={`${styles.lang} ${lang === l ? styles.langActive : ''}`} aria-pressed={lang === l} onClick={() => setLang(l)}>
               {l.toUpperCase()}

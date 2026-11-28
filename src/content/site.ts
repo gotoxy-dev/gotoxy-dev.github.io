@@ -234,6 +234,8 @@ export const brand = {
   bookingUrl: 'https://app.cal.com/gotoxy',
   instagram: 'https://www.instagram.com/gotoxy.dev/',
   services: ['Custom software', 'Integrations', 'Automation', 'AI agents'],
+  /** Topics of the Organization structured data (`knowsAbout`) */
+  knowsAbout: ['Custom software development', 'Systems integration', 'Business process automation', 'AI agents', 'WhatsApp Business API', 'Cloudflare Workers', 'E-commerce'],
   copyright: `${new Date().getFullYear()} GOTOXY. ROSARIO, ARGENTINA. ALL RIGHTS RESERVED`,
 }
 
@@ -427,6 +429,25 @@ export const footer = {
   contact: 'Show us how you work today',
   contactHref: brand.bookingUrl,
   copyright: brand.copyright,
+}
+
+/** Interface labels that belong to no section: accessible names, case page controls, not-found page, SEO */
+export const ui = {
+  homeLabel: 'Home',
+  primaryNavLabel: 'Primary',
+  languageLabel: 'Language',
+  menuToggleLabel: 'Toggle menu',
+  menuOpen: 'Menu',
+  menuClose: 'Close',
+  closeCase: 'Close case study',
+  nextProject: 'Next project',
+  replay: 'Watch again',
+  /** Name of the case list and of each case in the structured data and breadcrumbs */
+  caseStudies: 'Case studies',
+  caseStudy: 'Case study',
+  notFoundTitle: 'Case study not found',
+  notFoundText: 'Case study not found.',
+  backHome: 'Back to home',
 }
 
 export const caseMedia = (slug: string, overrides: Partial<CaseStudy['media']> = {}) => ({
@@ -692,6 +713,6 @@ export const caseStudies: CaseStudy[] = [
   },
 ]
 
-export const site = { brand, nav, hero, projects, clients, awards, cta, insights, footer, caseStudies }
+export const site = { brand, nav, hero, projects, clients, awards, cta, insights, footer, ui, caseStudies }
 export type SiteContent = typeof site
 export default site

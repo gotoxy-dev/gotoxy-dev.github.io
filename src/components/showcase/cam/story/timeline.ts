@@ -1,9 +1,10 @@
 import type { CaseShowcase } from '@/content/site'
+import type { Lang } from '@/i18n'
 import { createDotRenderer, DOT_STRIDE, type DotRenderer } from '@/components/particleRenderer'
 import { gsap } from '@/theme/motion'
 import { tokens } from '@/theme/tokens'
-import { camCampaign, camReportBars, camSignup } from '../camData'
-import { hookMessage, hookNames, layout, messageSpots, RING_HERO, ringSpot, ticketSpots, versionSpots } from './Film'
+import { camCampaignStats, camData, camReportBars } from '../camData'
+import { hookNames, layout, messageSpots, RING_HERO, ringSpot, ticketSpots, versionSpots } from './Film'
 import { createFilmParticles } from './particles'
 import {
   contentTime,
@@ -27,7 +28,7 @@ import {
   type Script,
   type View,
 } from './script'
-import { storyAssign, storyAuditTotals, storyCalcSteps, storyMoodleForm } from './storyData'
+import { storyAudience, storyAuditTotals, storyData } from './storyData'
 
 /**
  * Builds the film's GSAP timeline and its `sync(t)`.
@@ -44,8 +45,6 @@ const L = tokens.layout.showcase
 const C = tokens.color.cam
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
-const numberFormat = new Intl.NumberFormat('es-PY')
-const fmt = (n: number) => numberFormat.format(n)
 const group = (n: number, sep: string) => (sep ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sep) : String(n))
 const blank = ' '
 
@@ -88,10 +87,16 @@ export function buildFilm(
   root: HTMLElement,
   frame: HTMLElement,
   story: CaseShowcase['story'],
+  /** Language of the film's screens: the text the timeline types and counts follows it */
+  lang: Lang,
   onView: (view: FilmView) => void,
   fills: () => (HTMLElement | null)[],
   reduced = false,
 ): Film {
+  const screens = camData[lang]
+  const copy = storyData[lang]
+  const numberFormat = new Intl.NumberFormat(screens.locale)
+  const fmt = (n: number) => numberFormat.format(n)
   const world = one(root, '[data-film="world"]')
   const lens = one(root, '[data-film="lens"]')
   const canvas = root.querySelector<HTMLCanvasElement>('[data-film="canvas"]')
@@ -128,15 +133,15 @@ export function buildFilm(
   tl.to(duplicates, { x: 6, duration: 0.06, repeat: 7, yoyo: true, ease: 'none' }, 3.1)
   const badCells = sheetRows
     .flatMap((row) => Array.from(row.children).slice(1) as HTMLElement[])
-    .filter((cell) => !cell.textContent || cell.textContent.startsWith('(') || cell.textContent.startsWith('¿'))
+    .filter((cell) => !cell.textContent || cell.textContent === screens.sheet.noData || cell.textContent === screens.sheet.unknown)
   tl.to(badCells, { backgroundColor: C.amber, duration: 0.2, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 2.8)
-  // b · one WhatsApp at a time, against the target of 3.000
+  // b · one WhatsApp at a time, against the target of 3,000
   const pages = films('hook-page')
   const pageAt = (i: number) => bWa + 0.1 + i * 1.05
   const sendAt = pages.map((_, i) => pageAt(i) + 0.45)
   gsap.set(pages.slice(1), { autoAlpha: 0 })
   pages.forEach((page, i) => {
-    typer(one(page, '[data-cam="hook-composer"]'), hookMessage(hookNames[i] ?? ''), pageAt(i) + 0.05, 0.35, sendAt[i])
+    typer(one(page, '[data-cam="hook-composer"]'), copy.hook.message(hookNames[i] ?? ''), pageAt(i) + 0.05, 0.35, sendAt[i])
     tl.fromTo(one(page, '[data-cam="hook-sent"]'), { autoAlpha: 0, y: 12, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.18, ease: pop }, sendAt[i])
     if (i > 0) tl.set(pages[i - 1], { autoAlpha: 0 }, pageAt(i)).set(page, { autoAlpha: 1 }, pageAt(i))
   })
@@ -152,7 +157,7 @@ export function buildFilm(
   films('moodle-field', moodle).forEach((el, i) => {
     const value = el.dataset.value ?? ''
     const at = bMoodle + 0.2 + i * 0.36
-    const next = i === 0 ? storyMoodleForm.fields[0].value.replace(/^\w+/, 'bruno') : ''
+    const next = i === 0 ? copy.moodleForm.fields[0].value.replace(/^\w+/, 'bruno') : ''
     writers.push({
       el,
       reset: value,
@@ -170,7 +175,8 @@ export function buildFilm(
   const calc = film('win-calc')
   const calcExpr = film('calc-expr', calc)
   const calcResult = film('calc-result', calc)
-  const stepAt = storyCalcSteps.map((_, k) => bPaper + 0.25 + k * 0.28)
+  const calcSteps = copy.calcSteps
+  const stepAt = calcSteps.map((_, k) => bPaper + 0.25 + k * 0.28)
   const stepOf = (t: number) => {
     let k = -1
     stepAt.forEach((at, i) => {
@@ -178,9 +184,9 @@ export function buildFilm(
     })
     return k
   }
-  if (calcExpr) writers.push({ el: calcExpr, reset: blank, text: (t) => storyCalcSteps[stepOf(t)]?.expr || blank })
-  if (calcResult) writers.push({ el: calcResult, reset: '0', text: (t) => storyCalcSteps[stepOf(t)]?.result ?? '0' })
-  storyCalcSteps.forEach((step, k) =>
+  if (calcExpr) writers.push({ el: calcExpr, reset: blank, text: (t) => calcSteps[stepOf(t)]?.expr || blank })
+  if (calcResult) writers.push({ el: calcResult, reset: '0', text: (t) => calcSteps[stepOf(t)]?.result ?? '0' })
+  calcSteps.forEach((step, k) =>
     step.keys.forEach((key, j) => {
       const el = calc?.querySelector<HTMLElement>(`[data-key="${key}"]`) ?? null
       tl.to(el, { backgroundColor: C.winKeyPress, duration: 0.06, repeat: 1, yoyo: true, ease: 'none' }, stepAt[k] - 0.2 + j * 0.06)
@@ -198,7 +204,7 @@ export function buildFilm(
   /* ---- 1 · signup: the form fills itself, signups pour into the panel ---- */
   const s1 = SEG[1]
   const signupPhone = film('signup-phone')
-  const fieldTexts = [...camSignup.fields.map((f) => f.value), camSignup.phone.value]
+  const fieldTexts = [...screens.signup.fields.map((f) => f.value), screens.signup.phone.value]
   all(signupPhone, '[data-cam="field"]').forEach((el, i) => typer(el, fieldTexts[i] ?? '', s1 + 0.4 + i * 0.38, 0.28))
   pulse(one(signupPhone, '[data-cam="submit"]'), s1 + 3)
   const panel = layout.students
@@ -232,6 +238,7 @@ export function buildFilm(
   tl.to(scan, { opacity: 1, duration: 0.15 }, s2 + 1.8)
   tl.to(scan, { yPercent: 0, duration: 1.3, ease: 'power1.inOut' }, s2 + 1.8)
   tl.to(scan, { opacity: 0, duration: 0.2 }, s2 + 3.1)
+  // `data-flagged` carries the flag's tone: red for a duplicate, amber for the rest
   const flagged = auditRows.filter((row) => row.hasAttribute('data-flagged'))
   const clean = auditRows.filter((row) => !row.hasAttribute('data-flagged'))
   // rows match as the scan passes them; rows flagged red/amber pulse, then resolve one by one
@@ -243,7 +250,7 @@ export function buildFilm(
   const fixAt = flagged.map((_, k) => s2 + 4.1 + k * 0.3)
   flagged.forEach((row, k) => {
     const flag = film('audit-flag', row)
-    const tone = row.textContent?.includes('Duplicado') ? C.redSoft : C.amberSoft
+    const tone = row.dataset.flagged === 'red' ? C.redSoft : C.amberSoft
     tl.to(row, { backgroundColor: tone, duration: 0.2, repeat: 3, yoyo: true, ease: 'sine.inOut' }, s2 + 2 + rowOrder(row) * 0.3)
     tl.to(flag, { scale: 1.25, duration: 0.18, repeat: 3, yoyo: true, ease: 'sine.inOut' }, s2 + 3.6)
     tl.to(flag, { autoAlpha: 0, scale: 0.5, duration: 0.2 }, fixAt[k])
@@ -273,16 +280,16 @@ export function buildFilm(
   // 2 · assign to the commissions and send
   const assign = film('assign')
   tl.fromTo(films('assign-on', assign), { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.22, ease: pop, stagger: 0.2 }, s3 + 5.7)
-  counter(film('assign-audience', assign), storyAssign.audience, s3 + 5.75, 1.2)
+  counter(film('assign-audience', assign), storyAudience, s3 + 5.75, 1.2)
   pulse(film('assign-send', assign), s3 + 7.2)
   // 3 · the campaign runs: progress and counters, the burst of messages to every phone
   const campaign = film('campaign')
   const progress = one(campaign, '[data-cam="progress"]')
   gsap.set(progress, { scaleX: 0 })
-  tl.to(progress, { scaleX: camCampaign.sent / camCampaign.total, duration: 2, ease: 'power2.out' }, s3 + 7.8)
-  counter(one(campaign, '[data-cam="sent"]'), camCampaign.sent, s3 + 7.8, 2)
-  counter(one(campaign, '[data-cam="delivered"]'), camCampaign.delivered, s3 + 7.9, 5.2)
-  counter(one(campaign, '[data-cam="read"]'), camCampaign.read, s3 + 8.2, 5.2)
+  tl.to(progress, { scaleX: camCampaignStats.sent / camCampaignStats.total, duration: 2, ease: 'power2.out' }, s3 + 7.8)
+  counter(one(campaign, '[data-cam="sent"]'), camCampaignStats.sent, s3 + 7.8, 2)
+  counter(one(campaign, '[data-cam="delivered"]'), camCampaignStats.delivered, s3 + 7.9, 5.2)
+  counter(one(campaign, '[data-cam="read"]'), camCampaignStats.read, s3 + 8.2, 5.2)
   const burstAt = s3 + 8.1
   films('message').forEach((card, i) => {
     const m = messageSpots[i]

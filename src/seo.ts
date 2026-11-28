@@ -45,7 +45,7 @@ export const organizationJsonLd = ({ brand }: SiteContent) => ({
     url: brand.bookingUrl,
     availableLanguage: ['es', 'en'],
   },
-  knowsAbout: ['Custom software development', 'Systems integration', 'Business process automation', 'AI agents', 'WhatsApp Business API', 'Cloudflare Workers', 'E-commerce'],
+  knowsAbout: brand.knowsAbout,
   makesOffer: brand.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s, provider: { '@id': `${brand.domain}/#organization` } } })),
 })
 
@@ -66,7 +66,7 @@ export const homeJsonLd = (content: SiteContent, lang: Lang) => [
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: lang === 'es' ? 'Casos' : 'Case studies',
+    name: content.ui.caseStudies,
     itemListElement: content.caseStudies.map((c, i) => ({
       '@type': 'ListItem',
       position: i + 1,
@@ -93,14 +93,14 @@ export const caseJsonLd = (content: SiteContent, study: CaseStudy, lang: Lang) =
       publisher: { '@id': `${brand.domain}/#organization` },
       about: project?.tags,
       keywords: project?.tags.join(', '),
-      articleSection: lang === 'es' ? 'Caso' : 'Case study',
+      articleSection: content.ui.caseStudy,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: lang === 'es' ? 'Inicio' : 'Home', item: brand.domain },
-        { '@type': 'ListItem', position: 2, name: lang === 'es' ? 'Casos' : 'Case studies', item: `${brand.domain}/#projects` },
+        { '@type': 'ListItem', position: 1, name: content.ui.homeLabel, item: brand.domain },
+        { '@type': 'ListItem', position: 2, name: content.ui.caseStudies, item: `${brand.domain}/#projects` },
         { '@type': 'ListItem', position: 3, name: project?.name ?? study.title, item: absolute(brand.domain, `/projects/${study.slug}`) },
       ],
     },

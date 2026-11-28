@@ -1,41 +1,26 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { CamLogo, Kpi, Phone, Pill, WaAppIcon, WaBubble, WaButtons, WaChat, WaDay, WaHeader, Window } from '../CamUi'
-import { camChat } from '../camData'
-import {
-  storyAssign,
-  storyHookTarget,
-  storyMoodleForm,
-  storyVersionHeader,
-  storyVersionRow,
-  storyVersions,
-  storyWho,
-  type XlCell,
-  type XlSheet,
-  storyAudit,
-  storyAuditTotals,
-  storyIncidents,
-  storyLinks,
-  storyMessages,
-  storyTemplates,
-  storyReplies,
-  storyReceipt,
-  storySignups,
-  storyTickets,
-  storyUniversities,
-} from './storyData'
+import { useCamData } from '../camData'
+import { storyAuditTotals, storyHookTarget, storyUniversities, useStoryData, type StoryLink, type XlCell, type XlSheet } from './storyData'
 import styles from './StoryScreens.module.css'
 
 /**
  * Extra CAM screens for the story film, drawn in em like CamUi (a parent's font-size scales them)
- * with invented data (storyData.ts). Elements the film drives carry a `data-film` hook.
+ * with invented data (storyData.ts), in the site language. Elements the film drives carry a
+ * `data-film` hook.
  */
 
-const fmt = (n: number) => n.toLocaleString('es-PY')
+/** Numbers in the panel's locale */
+const useFmt = () => {
+  const { locale } = useCamData()
+  return (n: number) => n.toLocaleString(locale)
+}
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ')
 
 /** A signup arriving: one small record card */
 export function RecordCard({ index, className, style }: { index: number; className?: string; style?: CSSProperties }) {
-  const s = storySignups[index % storySignups.length]
+  const { signups } = useStoryData()
+  const s = signups[index % signups.length]
   return (
     <div className={cx(styles.record, className)} style={style}>
       <span className={styles.recordAvatar}>{s.name[0]}</span>
@@ -52,26 +37,30 @@ export function RecordCard({ index, className, style }: { index: number; classNa
 
 /** Cross-check, commission by commission: flagged rows carry their flag and the match that replaces it */
 export function AuditScreen({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { audit } = useStoryData()
+  const fmt = useFmt()
   return (
-    <Window active="Datos" className={className} style={style}>
+    <Window active="data" className={className} style={style}>
       <div className={styles.row}>
-        <h4 className={styles.h}>Cotejo por comisión</h4>
-        <span className={styles.muted}>Universidad · Sistema · Moodle</span>
+        <h4 className={styles.h}>{audit.title}</h4>
+        <span className={styles.muted}>{audit.sources}</span>
       </div>
       <div className={styles.kpis3}>
-        <Kpi value={fmt(storyAuditTotals.records)} label="Registros" />
-        <Kpi value="0" label="Cotejados" tone="green" hook="audit-matched" />
-        <Kpi value="0" label="Diferencias" tone="red" hook="audit-diff" />
+        <Kpi value={fmt(storyAuditTotals.records)} label={audit.records} />
+        <Kpi value="0" label={audit.matched} tone="green" hook="audit-matched" />
+        <Kpi value="0" label={audit.differences} tone="red" hook="audit-diff" />
       </div>
       <div className={styles.columns} data-film="audit-grid">
-        {storyAudit.map((col) => (
+        {audit.columns.map((col) => (
           <div key={col.commission} className={styles.column}>
             <div className={styles.columnHead}>
               <span className={styles.strong}>{col.commission}</span>
-              <span className={styles.muted}>{col.count} alumnos</span>
+              <span className={styles.muted}>
+                {col.count} {audit.students}
+              </span>
             </div>
             {col.rows.map((row) => (
-              <div key={row.name} className={styles.auditRow} data-film="audit-row" data-flagged={row.flag ? '' : undefined}>
+              <div key={row.name} className={styles.auditRow} data-film="audit-row" data-flagged={row.flag?.tone}>
                 <span className={styles.auditName}>{row.name}</span>
                 <span className={styles.pillStack}>
                   {row.flag && (
@@ -80,7 +69,7 @@ export function AuditScreen({ className, style }: { className?: string; style?: 
                     </span>
                   )}
                   <span data-film="audit-ok">
-                    <Pill tone="green">Coincide</Pill>
+                    <Pill tone="green">{audit.ok}</Pill>
                   </span>
                 </span>
               </div>
@@ -95,7 +84,7 @@ export function AuditScreen({ className, style }: { className?: string; style?: 
 
 /** Campaign assignment: commissions get ticked, then the campaign is sent */
 export function AssignCard({ className, style }: { className?: string; style?: CSSProperties }) {
-  const a = storyAssign
+  const a = useStoryData().assign
   return (
     <div className={cx(styles.assign, className)} style={style}>
       <span className={styles.h}>{a.title}</span>
@@ -103,7 +92,7 @@ export function AssignCard({ className, style }: { className?: string; style?: C
         <span className={styles.waDot} />
         {a.template}
       </span>
-      <span className={styles.label}>Comisiones</span>
+      <span className={styles.label}>{a.commissionsLabel}</span>
       <span className={styles.chips}>
         {a.commissions.map((c) => (
           <span key={c} className={styles.chip}>
@@ -128,15 +117,17 @@ export function AssignCard({ className, style }: { className?: string; style?: C
 
 /** One WhatsApp message on its way to a student: the notification banner the phone shows */
 export function MessageCard({ index, className, style }: { index: number; className?: string; style?: CSSProperties }) {
-  const m = storyMessages[index % storyMessages.length]
-  const link = index % 2 ? storyLinks.zoom : storyLinks.moodle
+  const { messages, links, now } = useStoryData()
+  const { chat } = useCamData()
+  const m = messages[index % messages.length]
+  const link = index % 2 ? links.zoom : links.moodle
   return (
     <div className={cx(styles.banner, className)} style={style}>
       <WaAppIcon />
       <span className={styles.bannerText}>
         <span className={styles.bannerTop}>
-          <b>{camChat.contact}</b>
-          <span>agora</span>
+          <b>{chat.contact}</b>
+          <span>{now}</span>
         </span>
         <span className={styles.bannerBody}>
           {m.title}: {link.site}
@@ -147,7 +138,7 @@ export function MessageCard({ index, className, style }: { index: number; classN
 }
 
 /** A link inside a received message: the preview card, then the blue URL */
-function LinkMessage({ link, children }: { link: { url: string; title: string; site: string }; children: ReactNode }) {
+function LinkMessage({ link, children }: { link: StoryLink; children: ReactNode }) {
   return (
     <>
       <span className={styles.linkCard}>
@@ -167,21 +158,23 @@ function LinkMessage({ link, children }: { link: { url: string; title: string; s
 
 /** A student's phone in the campaign ring: the institute's two messages, with the Moodle and Zoom links */
 export function RingPhone({ index, className, style }: { index: number; className?: string; style?: CSSProperties }) {
-  const s = storySignups[(index * 3) % storySignups.length]
+  const { signups, links, ring, replies } = useStoryData()
+  const { chat } = useCamData()
+  const s = signups[(index * 3) % signups.length]
   return (
     <Phone className={cx(styles.ringPhone, className)} style={style}>
-      <WaChat header={<WaHeader name={camChat.contact} status={camChat.status} verified />}>
-        <WaDay label={camChat.day} />
+      <WaChat header={<WaHeader name={chat.contact} status={chat.status} verified />}>
+        <WaDay label={chat.day} />
         <span className={styles.ringGroup}>
           <WaBubble tail time="09:41" hook="ring-bubble">
-            <LinkMessage link={storyLinks.moodle}>Olá, {s.name.split(' ')[0]}! Seu acesso ao campus virtual:</LinkMessage>
+            <LinkMessage link={links.moodle}>{ring.greeting(s.name)}</LinkMessage>
           </WaBubble>
         </span>
         <span className={styles.ringGroup} data-cam="ring-bubble-2">
           <WaBubble time="09:41">
-            <LinkMessage link={storyLinks.zoom}>Sua aula de quarta é às 15:30:</LinkMessage>
+            <LinkMessage link={links.zoom}>{ring.classAt}</LinkMessage>
           </WaBubble>
-          <WaButtons labels={storyReplies} />
+          <WaButtons labels={replies} />
         </span>
       </WaChat>
     </Phone>
@@ -190,10 +183,10 @@ export function RingPhone({ index, className, style }: { index: number; classNam
 
 /** Campaign step 1: choose the approved templates in order, preview one with its variables mapped to columns */
 export function TemplatesScreen({ className, style }: { className?: string; style?: CSSProperties }) {
-  const t = storyTemplates
+  const t = useStoryData().templates
   const picked = t.list.filter((x) => x.pick).sort((a, b) => a.pick - b.pick)
   return (
-    <Window active="WhatsApp" className={className} style={style}>
+    <Window active="whatsapp" className={className} style={style}>
       <div className={styles.row}>
         <h4 className={styles.h}>{t.title}</h4>
         <span className={styles.muted}>{t.hint}</span>
@@ -211,7 +204,7 @@ export function TemplatesScreen({ className, style }: { className?: string; styl
                   {x.label} · {x.meta}
                 </span>
               </span>
-              <Pill tone={x.state === 'Aprobada' ? 'green' : 'amber'}>{x.state}</Pill>
+              <Pill tone={x.approved ? 'green' : 'amber'}>{x.state}</Pill>
             </span>
           ))}
           <span className={styles.tplSequence}>
@@ -267,7 +260,8 @@ export function TemplatesScreen({ className, style }: { className?: string; styl
 
 /** A payment arriving, in one of the three currencies */
 export function Ticket({ index, className, style }: { index: number; className?: string; style?: CSSProperties }) {
-  const t = storyTickets[index % storyTickets.length]
+  const { tickets } = useStoryData()
+  const t = tickets[index % tickets.length]
   return (
     <div className={cx(styles.ticket, className)} style={style}>
       <span className={styles.muted}>{t.method}</span>
@@ -278,7 +272,7 @@ export function Ticket({ index, className, style }: { index: number; className?:
 
 /** The receipt that flies from the payment screen to the student's WhatsApp */
 export function ReceiptCard({ className, style }: { className?: string; style?: CSSProperties }) {
-  const r = storyReceipt
+  const r = useStoryData().receipt
   return (
     <div className={cx(styles.receipt, className)} style={style}>
       <CamLogo />
@@ -295,17 +289,18 @@ export function ReceiptCard({ className, style }: { className?: string; style?: 
 
 /** Report: errors and kinds of issue, bars grow and counts tick */
 export function IncidentsScreen({ className, style }: { className?: string; style?: CSSProperties }) {
-  const max = Math.max(...storyIncidents.rows.map((r) => r.value))
+  const { incidents } = useStoryData()
+  const max = Math.max(...incidents.rows.map((r) => r.value))
   return (
-    <Window active="WhatsApp" className={className} style={style}>
-      <h4 className={styles.h}>{storyIncidents.title}</h4>
+    <Window active="whatsapp" className={className} style={style}>
+      <h4 className={styles.h}>{incidents.title}</h4>
       <div className={styles.kpis3}>
-        {storyIncidents.kpis.map((k) => (
+        {incidents.kpis.map((k) => (
           <Kpi key={k.label} value={String(k.value)} label={k.label} tone={k.tone} hook="incident-kpi" />
         ))}
       </div>
       <div className={styles.card}>
-        {storyIncidents.rows.map((r) => (
+        {incidents.rows.map((r) => (
           <div key={r.label} className={styles.incident}>
             <span className={styles.incidentLabel}>{r.label}</span>
             <span className={styles.incidentTrack}>
@@ -328,7 +323,8 @@ export function IncidentsScreen({ className, style }: { className?: string; styl
 
 /** Problem: Moodle's own admin form, one account at a time */
 export function MoodleForm({ className, style }: { className?: string; style?: CSSProperties }) {
-  const m = storyMoodleForm
+  const m = useStoryData().moodleForm
+  const fmt = useFmt()
   return (
     <div className={cx(styles.moodle, className)} style={style}>
       <span className={styles.moodleBar}>{m.title}</span>
@@ -356,7 +352,6 @@ export function MoodleForm({ className, style }: { className?: string; style?: C
 
 /* ---- Problem: the desktop tools the team used, drawn in code (generic look, no vendor logos) ---- */
 
-const XL_TABS = ['Archivo', 'Inicio', 'Insertar', 'Disposición', 'Fórmulas', 'Datos', 'Revisar', 'Vista']
 const XL_LETTERS = 'ABCDEFGH'
 
 /** Window controls of a Windows 11 title bar: minimise, maximise, close */
@@ -405,6 +400,7 @@ export function ExcelWindow({
   className?: string
   style?: CSSProperties
 }) {
+  const { excel, versions } = useStoryData()
   const grid = { gridTemplateColumns: `2.2em ${sheet.widths}` } as CSSProperties
   return (
     <div className={cx(styles.xl, className)} style={style}>
@@ -416,17 +412,17 @@ export function ExcelWindow({
       {!compact && (
         <span className={styles.xlRibbon}>
           <span className={styles.xlTabs}>
-            {XL_TABS.map((tab) => (
-              <span key={tab} className={tab === 'Inicio' ? styles.xlTabOn : undefined}>
+            {excel.tabs.map((tab, i) => (
+              <span key={tab} className={i === 1 ? styles.xlTabOn : undefined}>
                 {tab}
               </span>
             ))}
           </span>
           <span className={styles.xlTools} aria-hidden="true">
             <span className={styles.xlToolGroup}>
-              <b>N</b>
-              <i>K</i>
-              <u>S</u>
+              <b>{excel.tools[0]}</b>
+              <i>{excel.tools[1]}</i>
+              <u>{excel.tools[2]}</u>
             </span>
             <span className={styles.xlToolGroup}>
               <span className={styles.xlSwatch} />
@@ -436,7 +432,7 @@ export function ExcelWindow({
             <span className={styles.xlToolGroup}>
               <span>Σ</span>
               <span>%</span>
-              <span>,00</span>
+              <span>{excel.decimals}</span>
             </span>
           </span>
         </span>
@@ -476,7 +472,7 @@ export function ExcelWindow({
                   {x.v}
                   {selected && sheet.note && (
                     <span className={styles.xlNote} data-film="xl-note">
-                      <b>{storyWho.author}</b>
+                      <b>{versions.author}</b>
                       {sheet.note}
                     </span>
                   )}
@@ -507,46 +503,51 @@ export function ExcelWindow({
 
 /** e · one tiled copy of the list: the same student, a different commission in each file */
 export function ExcelCopy({ index, className, style }: { index: number; className?: string; style?: CSSProperties }) {
-  const v = storyVersions[index % storyVersions.length]
+  const { versions } = useStoryData()
+  const v = versions.files[index % versions.files.length]
   const sheet: XlSheet = {
     file: v.file,
     nameBox: 'C2',
     formula: v.value,
-    header: storyVersionHeader,
+    header: versions.header,
     widths: '11em 9em 7em',
-    rows: [[...storyVersionRow, { v: v.value, tone: 'diff' }]],
+    rows: [[...versions.row, { v: v.value, tone: 'diff' }]],
     selected: [0, 2],
-    status: storyWho.status,
+    status: versions.status,
   }
   return <ExcelWindow sheet={sheet} compact className={className} style={style} />
 }
 
 /** e · the note asking who changed it, as a spreadsheet note */
 export function WhoNote({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { versions } = useStoryData()
   return (
     <div className={cx(styles.xlNote, styles.xlNoteLoose, className)} style={style}>
-      <b>{storyWho.author}</b>
-      {storyWho.note}
+      <b>{versions.author}</b>
+      {versions.note}
     </div>
   )
 }
 
-const CALC_KEYS = ['%', 'CE', 'C', '⌫', '1/x', 'x²', '²√x', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '+/−', '0', ',', '=']
-const CALC_DIGITS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+/−', ','])
+/** Keys of the calculator; `DECIMAL` stands for the language's decimal key */
+const DECIMAL = 'decimal'
+const CALC_KEYS = ['%', 'CE', 'C', '⌫', '1/x', 'x²', '²√x', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '+/−', '0', DECIMAL, '=']
+const CALC_DIGITS = new Set(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+/−', DECIMAL])
 
-/** d · a Windows 11-style calculator: "Estándar", the expression line, the result, the rounded keys */
+/** d · a Windows 11-style calculator: "Standard", the expression line, the result, the rounded keys */
 export function WinCalculator({ className, style }: { className?: string; style?: CSSProperties }) {
+  const { calculator } = useStoryData()
   return (
     <div className={cx(styles.calc, className)} style={style}>
       <span className={styles.calcTitle}>
-        <span>Calculadora</span>
+        <span>{calculator.title}</span>
         <WinControls />
       </span>
       <span className={styles.calcMode}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" />
         </svg>
-        <b>Estándar</b>
+        <b>{calculator.mode}</b>
         <svg viewBox="0 0 16 16" className={styles.calcHistory} aria-hidden="true">
           <path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7M8 5v3.2l2.2 1.4M2.5 2.5v3.5H6" />
         </svg>
@@ -564,7 +565,7 @@ export function WinCalculator({ className, style }: { className?: string; style?
             className={cx(styles.calcKey, CALC_DIGITS.has(k) && styles.calcDigit, k === '=' && styles.calcEquals)}
             data-key={k}
           >
-            {k}
+            {k === DECIMAL ? calculator.decimal : k}
           </span>
         ))}
       </span>
