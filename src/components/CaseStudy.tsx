@@ -6,7 +6,16 @@ import { useReveal } from '@/hooks/useReveal'
 import { useSnapScroll, writeSectionHash } from '@/hooks/useSnapScroll'
 import { gsap, offsetToStart, ScrollTrigger } from '@/theme/motion'
 import { tokens } from '@/theme/tokens'
-import { caseOpen, clearCaseClose, clearCaseOpen, enteredFromCard, markCaseClose, supportsViewTransitions } from '@/transitions'
+import {
+  caseOpen,
+  clearCaseClose,
+  clearCaseOpen,
+  enteredFromCard,
+  enteredFromCase,
+  markCaseClose,
+  markCaseNext,
+  supportsViewTransitions,
+} from '@/transitions'
 import { BrowserFrame, hostOf } from './BrowserFrame'
 import { DeviceFrame } from './DeviceFrame'
 import { showcases } from './showcase'
@@ -704,6 +713,10 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
   const host = hostOf(study.link.href)
   // Opened from a home card: the view transition brings in the first visual and the panel.
   const [viaCard] = useState(enteredFromCard)
+  // Reached from another case (next project, back/forward): the view transition slides the page in.
+  const [viaCase] = useState(enteredFromCase)
+  /** A view transition brings the page in: no fade, the first lines rise in instead */
+  const arrived = viaCard || viaCase
   const resultsIndex = count - 1
   // Visuals drawn in code (src/components/showcase): board, story and outcomes replace the media.
   const showcase = study.showcase
@@ -764,22 +777,30 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
 
   // Opened from a home card: while the panel opens, its first page's lines rise in one after another.
   // Stacked layout: the cover morphs from the card meanwhile, and the first screen's lines rise the same way.
+  // Reached from another case: the same rise while the page slides in.
   useEffect(() => {
     clearCaseOpen()
     clearCaseClose()
     const root = rootRef.current
-    if (!viaCard || !root || !window.matchMedia(MOTION_OK).matches) return
+    if (!arrived || !root || !window.matchMedia(MOTION_OK).matches) return
     const lines = window.matchMedia(SPLIT).matches ? '[data-case="page-0"] [data-case-line]' : '[data-case="stack"] [data-case-line]'
-    const { lineLiftPx, open } = tokens.motion.caseStudy
+    const { lineLiftPx, open, next } = tokens.motion.caseStudy
     const tween = gsap.fromTo(
       root.querySelectorAll(lines),
       { y: lineLiftPx, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: open.textSec, delay: open.textDelaySec, stagger: open.textStaggerSec, ease: open.textEase },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: open.textSec,
+        delay: viaCard ? open.textDelaySec : next.textDelaySec,
+        stagger: open.textStaggerSec,
+        ease: open.textEase,
+      },
     )
     return () => {
       tween.kill()
     }
-  }, [viaCard])
+  }, [arrived, viaCard])
 
   /*
    * Back to the home, however it happens (X, Escape, the browser's Back): the router holds the
@@ -812,14 +833,14 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
   }
 
   const fade = { 'data-reveal': 'fade', 'data-reveal-fade-dur': `${tokens.motion.caseStudy.fadeInSec * 1000}ms` }
-  /** Panel and visuals: the card transition already brings them in. */
-  const enter = viaCard ? {} : fade
+  /** Panel and visuals: the card or case transition already brings them in. */
+  const enter = arrived ? {} : fade
   /**
-   * Lines of the stacked layout's first screen: they rise in one after another on load, or after
-   * the morph when opened from a card (the open tween above animates them then).
+   * Lines of the stacked layout's first screen: they rise in one after another on load, or with
+   * the transition when opened from a card or another case (the open tween above animates them then).
    */
   const stackLine = (index: number) =>
-    viaCard ? { 'data-case-line': true } : { 'data-case-line': true, ...riseAttrs(index * tokens.motion.caseStudy.stack.staggerSec) }
+    arrived ? { 'data-case-line': true } : { 'data-case-line': true, ...riseAttrs(index * tokens.motion.caseStudy.stack.staggerSec) }
 
   /** Cover (`closing` false) or closing capture of the stacked layout, built like the split visuals 0 and 2. */
   const stackVisual = (closing: boolean) => {
@@ -883,7 +904,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
   return (
     <div
       ref={setRefs}
-      className={`${styles.root}${showcase ? ` ${styles.film}` : ''}`}
+      className={styles.root}
       style={cssVars({ '--case-height': totalHeight })}
     >
       {/* hit area of at least layout.tapMin (global .tap-area); below lg it also paints a disc behind the X */}
@@ -905,7 +926,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
             key={`a${i}`}
             data-case={`area-${i}`}
             data-section={i}
-            className={`${styles.snapPoint}${showcase && i === 1 ? ` ${styles.snapPointFilm}` : ''}`}
+            className={styles.snapPoint}
             style={cssVars({ '--top': top })}
           />
         ))}
@@ -997,7 +1018,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
           <div className={styles.pageEnd}>
             {contact}
             {next && (
-              <Link to="/projects/$slug" params={{ slug: next.slug }} className={styles.caseLink}>
+              <Link to="/projects/$slug" params={{ slug: next.slug }} className={styles.caseLink} onClick={markCaseNext}>
                 {nextLabel}
                 <ArrowIcon />
               </Link>
@@ -1211,7 +1232,7 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
           </StackReveal>
           {next && (
             <StackReveal className={styles.stackLink} offset={0}>
-              <Link to="/projects/$slug" params={{ slug: next.slug }} className={styles.caseLink}>
+              <Link to="/projects/$slug" params={{ slug: next.slug }} className={styles.caseLink} onClick={markCaseNext}>
                 {nextLabel}
                 <ArrowIcon />
               </Link>

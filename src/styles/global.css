@@ -407,10 +407,81 @@ ul {
     clip-path: inset(0 0 0 100%);
   }
 }
+
+/* ---------------------------------------------------------------- case → next case
+   The cases sit side by side: the page moves left, recedes and dims while the next one slides in
+   from the right (`case-prev`, back in history, mirrors it). Only the root moves: the card names
+   above sit on the first visual, hidden at the last chapter, so they stay out of this one. */
+:root:active-view-transition-type(case-next, case-prev) * {
+  view-transition-name: none !important;
+}
+:root:active-view-transition-type(case-next, case-prev)::view-transition-old(root),
+:root:active-view-transition-type(case-next, case-prev)::view-transition-new(root) {
+  animation-duration: var(--motion-caseStudy-next-duration);
+  animation-timing-function: var(--motion-caseStudy-next-ease);
+  animation-fill-mode: both;
+}
+:root:active-view-transition-type(case-next)::view-transition-old(root) {
+  animation-name: case-push-out;
+}
+:root:active-view-transition-type(case-next)::view-transition-new(root) {
+  animation-name: case-push-in;
+  box-shadow: calc(-1 * var(--motion-caseStudy-next-edgeShadow)) 0 var(--motion-caseStudy-next-edgeShadow)
+    var(--color-casePushShadow);
+}
+:root:active-view-transition-type(case-prev)::view-transition-old(root) {
+  animation-name: case-push-out-back;
+}
+:root:active-view-transition-type(case-prev)::view-transition-new(root) {
+  animation-name: case-push-in-back;
+  box-shadow: var(--motion-caseStudy-next-edgeShadow) 0 var(--motion-caseStudy-next-edgeShadow)
+    var(--color-casePushShadow);
+}
+@keyframes case-push-out {
+  to {
+    transform: translateX(calc(-1 * var(--motion-caseStudy-next-outShift))) scale(var(--motion-caseStudy-next-outScale));
+    filter: brightness(var(--motion-caseStudy-next-outDim));
+  }
+}
+@keyframes case-push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes case-push-out-back {
+  to {
+    transform: translateX(var(--motion-caseStudy-next-outShift)) scale(var(--motion-caseStudy-next-outScale));
+    filter: brightness(var(--motion-caseStudy-next-outDim));
+  }
+}
+@keyframes case-push-in-back {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes case-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes case-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+  /* case → case: a short cross-fade instead of the push */
+  :root:active-view-transition-type(case-next, case-prev)::view-transition-old(root) {
+    animation: case-fade-out var(--motion-caseStudy-next-reducedFade) linear both !important;
+  }
+  :root:active-view-transition-type(case-next, case-prev)::view-transition-new(root) {
+    animation: case-fade-in var(--motion-caseStudy-next-reducedFade) linear both !important;
+    box-shadow: none;
   }
 }

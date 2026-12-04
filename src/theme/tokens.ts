@@ -48,6 +48,8 @@ export const tokens = {
     pill: '#969494', // outline of tag pills
     pillHover: 'rgba(255,255,255,0.2)', // READ / CLOSE button background on hover
     overlay: 'rgba(0,0,0,0.6)',
+    /** Case → next case: shadow along the incoming page's leading edge */
+    casePushShadow: 'rgba(0,0,0,0.7)',
     /** Phones: navbar backdrop once the page leaves the top (blurred, see layout.nav.blur) */
     navBg: 'rgba(0,0,0,0.72)',
     /**
@@ -672,6 +674,23 @@ export const tokens = {
         textSec: 0.8,
         textStaggerSec: 0.07,
         textEase: 'power3.out',
+      },
+      /**
+       * From one case to the next (view transition, see src/transitions.ts): the cases sit side by
+       * side. The current page moves left, recedes and dims while the next one slides in from the
+       * right; its panel lines rise as in `open`. Back in history (`case-prev`) runs the same move
+       * mirrored. With reduced motion the pages cross-fade (`reducedFade`).
+       */
+      next: {
+        duration: '1100ms',
+        ease: 'cubic-bezier(0.76, 0, 0.24, 1)',
+        outShift: '30%',
+        outScale: 0.92,
+        outDim: 0.3,
+        /** Shadow cast by the incoming page's leading edge on the one it covers */
+        edgeShadow: '6vw',
+        reducedFade: '250ms',
+        textDelaySec: 0.6,
       },
       /**
        * Stacked layout (below lg): the first screen's lines rise in one after another on load (after
