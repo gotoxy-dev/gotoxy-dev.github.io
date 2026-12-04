@@ -257,7 +257,7 @@ const en: CamData = {
   students: {
     title: 'Students',
     search: 'Search by name, ID, phone…',
-    columns: ['Name', 'Univ.', 'Commission', 'Cross-check', 'Moodle'],
+    columns: ['Name', 'Univ.', 'Group', 'Cross-check', 'Moodle'],
     rows: [
       { name: 'Ana Beatriz Moura', university: 'UNP', commission: '2A-1', check: { label: 'Matches', tone: 'green' }, moodle: { label: 'Enrolled', tone: 'green' } },
       { name: 'Bruno Teixeira Lopes', university: 'UCE', commission: '2B-2', check: { label: 'Matches', tone: 'green' }, moodle: { label: 'Enrolled', tone: 'green' } },
@@ -281,7 +281,7 @@ const en: CamData = {
     state: 'Sending',
     of: 'of',
     accepted: 'accepted',
-    note: 'Accepted does not mean delivered',
+    note: 'Accepted doesn’t mean delivered',
     delivered: 'Delivered',
     read: 'Read',
     failed: 'Failed',
@@ -320,7 +320,7 @@ const en: CamData = {
   },
   signup: {
     title: 'Complete your details',
-    hint: 'It takes less than 2 minutes.',
+    hint: 'It takes under 2 minutes.',
     fields: [
       { label: 'University', value: 'UNP' },
       { label: 'First name', value: 'Camila' },
@@ -330,7 +330,7 @@ const en: CamData = {
     ],
     phoneLabel: 'Phone / WhatsApp',
     phone: { prefix: '+55', flag: 'BR', value: '11 98•••-4410' },
-    submit: 'Submit signup',
+    submit: 'Register',
   },
   chat: {
     contact: 'Instituto CAM',
@@ -359,7 +359,7 @@ const en: CamData = {
   },
   sheet: {
     title: 'students_2026_FINAL_v3.xlsx',
-    columns: ['Name', 'Phone', 'University', 'Commission', 'Moodle'],
+    columns: ['Name', 'Phone', 'University', 'Group', 'Moodle'],
     rows: [
       ['Ana B. Moura', '11 9•••-2231', 'UNP', '2A-1', '??'],
       ['Bruno T. Lopes', '(no data)', 'UCE', '2B-2', 'pending'],

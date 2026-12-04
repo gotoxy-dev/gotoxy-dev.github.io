@@ -356,7 +356,7 @@ const es: StoryData = {
 
 const en: StoryData = {
   hook: {
-    message: (name) => `Hi ${first(name)}! Your virtual campus access: username and password below. Any questions, just reply to this message.`,
+    message: (name) => `Hi ${first(name)}! Here’s your virtual campus access: username and password below. Any questions? Just reply to this message.`,
     online: 'online',
   },
   signups: [
@@ -377,7 +377,7 @@ const en: StoryData = {
   ],
   today: 'today',
   audit: {
-    title: 'Cross-check by commission',
+    title: 'Cross-check by group',
     sources: 'University · System · Moodle',
     records: 'Records',
     matched: 'Cross-checked',
@@ -401,7 +401,7 @@ const en: StoryData = {
         rows: [
           { name: 'Bruno Teixeira Lopes', flag: null },
           { name: 'Júlia Barreto', flag: null },
-          { name: 'Rafael Moreira', flag: { label: 'Other commission', tone: 'amber' } },
+          { name: 'Rafael Moreira', flag: { label: 'Wrong group', tone: 'amber' } },
           { name: 'Beatriz Cunha', flag: null },
         ],
       },
@@ -430,15 +430,15 @@ const en: StoryData = {
   assign: {
     title: 'Assign campaign',
     template: 'Moodle credentials + Zoom class',
-    commissionsLabel: 'Commissions',
+    commissionsLabel: 'Groups',
     commissions: ['2A-1', '2A-2', '2B-1', '2B-2', '3A-1', '3C-1'],
     audienceLabel: 'students',
     button: 'Send campaign',
   },
   messages: [
     { title: 'Moodle', text: 'Your access: virtual campus username and password' },
-    { title: 'Zoom', text: 'Wednesday class at 15:30 · room link' },
-    { title: 'Moodle', text: 'You were enrolled in commission 2A-1' },
+    { title: 'Zoom', text: 'Wednesday class at 15:30 · meeting link' },
+    { title: 'Moodle', text: 'You’ve been enrolled in group 2A-1' },
     { title: 'Zoom', text: 'Midterm exam: Friday at 09:00' },
   ],
   now: 'now',
@@ -447,13 +447,13 @@ const en: StoryData = {
     zoom: { url: 'https://zoom.cam-edu.example/j/2a1-1530', title: 'Zoom meeting · 2A-1 · Wednesday 15:30', site: 'zoom.cam-edu.example' },
   },
   ring: {
-    greeting: (name) => `Hi ${first(name)}! Your virtual campus access:`,
+    greeting: (name) => `Hi ${first(name)}! Here’s your virtual campus access:`,
     classAt: 'Your Wednesday class is at 15:30:',
   },
   replies: ['Confirm attendance', 'I need help'],
   templates: {
     title: 'WhatsApp templates',
-    hint: 'Approved by Meta · sent in order',
+    hint: 'Approved by Meta · sent in this order',
     list: [
       { name: 'moodle_credentials', label: 'Moodle credentials', meta: 'Utility · en_US', state: 'Approved', approved: true, pick: 1 },
       { name: 'zoom_access', label: 'Zoom class access', meta: 'Utility · en_US', state: 'Approved', approved: true, pick: 2 },
@@ -540,7 +540,7 @@ const en: StoryData = {
       ['', '', '', 'In Gs', { v: '#VALUE!', tone: 'err' }, ''],
     ],
     selected: [8, 4],
-    note: "?? doesn't add up: Gs + US$ + R$",
+    note: "?? This doesn’t add up: Gs + US$ + R$",
     sheets: ['March', 'April', 'Copy of April'],
   },
   calcSteps: [
@@ -552,7 +552,7 @@ const en: StoryData = {
     { expr: '220,000 + 650,000 + 300 =', result: '870,300', keys: ['='] },
   ],
   versions: {
-    header: ['Name', 'Phone', 'Commission'],
+    header: ['Name', 'Phone', 'Group'],
     row: ['Camila D. Reis', '11 9•••-4410'],
     files: [
       { file: 'students_FINAL.xlsx', value: '3C-1' },
