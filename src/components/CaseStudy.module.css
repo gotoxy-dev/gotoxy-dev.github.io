@@ -13,23 +13,6 @@
     scroll-snap-type: y mandatory;
   }
 }
-/*
- * Scroll-driven story (cases with a showcase, split layout, motion allowed): the second chapter
- * stays pinned for `--case-film` extra screens while the scroll plays its film (`.filmTrack` is
- * that stretch of scroll, see CamStory). Its snap area is as tall as that whole stretch
- * (`.snapPointFilm`): a snap area taller than the screen lets the scroll rest anywhere inside it,
- * so the snap stays mandatory and still lands on a chapter start outside the film. With reduced
- * motion the film shows stills: `--case-film` is 0 and nothing changes.
- */
-@media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
-  .film {
-    --case-film: var(--layout-showcase-filmScrollScreens);
-  }
-}
-.filmTrack {
-  height: calc(var(--case-film, 0) * 100vh);
-  pointer-events: none;
-}
 .snapPoints {
   position: absolute;
   inset: 0;
@@ -43,9 +26,6 @@
   height: 100vh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-}
-.snapPointFilm {
-  height: calc((1 + var(--case-film, 0)) * 100vh);
 }
 
 .close {

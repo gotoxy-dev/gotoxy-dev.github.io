@@ -148,13 +148,8 @@ function chapterLayout(study: CaseStudyContent) {
   const hasJourney = steps.length > 0
   const count = 3
   const k = steps.length
-  /**
-   * CSS top of each chapter's snap point. `--case-film` (CaseStudy.module.css `.film`) is the
-   * number of extra screens the story film is scrolled through while its chapter (the second)
-   * stays pinned; 0 wherever the film is not scroll-driven.
-   */
-  const areas = range(count).map((i) => (i < 2 ? `calc(${i} * 100vh)` : `calc((${i} + var(--case-film, 0)) * 100vh)`))
-  return { steps, hasJourney, count, k, areas, totalHeight: `calc((${count} + var(--case-film, 0)) * 100vh)` }
+  const areas = range(count).map((i) => `calc(${i} * 100vh)`)
+  return { steps, hasJourney, count, k, areas, totalHeight: `calc(${count} * 100vh)` }
 }
 
 /**
@@ -720,8 +715,6 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
   const stackStoryOn = useOnScreen(stackStoryRef, 0.5, study.slug)
   const stackOutcomesOn = useOnScreen(stackOutcomesRef, 0.25, study.slug)
 
-  /** Split layout: the stretch of scroll that plays the story film (see `.filmTrack`) */
-  const [filmTrack, setFilmTrack] = useState<HTMLDivElement | null>(null)
 
   useSnapScroll({ count, snapClass: SNAP_CLASS })
 
@@ -1039,16 +1032,12 @@ export function CaseStudy({ study }: { study: CaseStudyContent }) {
           )}
         </section>
         {visuals && showcase ? (
-          <>
-            <section className={styles.section} style={cssVars({ zIndex: 2 })}>
-              <div className={styles.bg} data-visual="1">
-                {/* keyed by language: the film types text into its DOM, so a switch remounts it */}
-                <visuals.Story key={lang} story={showcase.story} active={chapter === 1} scrollTrack={filmTrack} />
-              </div>
-            </section>
-            {/* the scroll that plays the film: the story stays pinned above it until the results arrive */}
-            <div ref={setFilmTrack} className={styles.filmTrack} aria-hidden="true" />
-          </>
+          <section className={styles.section} style={cssVars({ zIndex: 2 })}>
+            <div className={styles.bg} data-visual="1">
+              {/* keyed by language: the film types text into its DOM, so a switch remounts it */}
+              <visuals.Story key={lang} story={showcase.story} active={chapter === 1} />
+            </div>
+          </section>
         ) : hasJourney ? (
           <section className={styles.section} style={cssVars({ zIndex: 2 })}>
             <div className={`${styles.bg} ${styles.bgJourney}`} data-case="phone-split" data-visual="1">

@@ -304,8 +304,6 @@ export const tokens = {
       storyPad: 'clamp(20px, 2.5vw, 40px)',
       /** Story caption: readable line length */
       storyCaptionMax: '36em',
-      /** Scroll-driven story (split layout, motion allowed): screens of scroll that play the whole film while its chapter stays pinned */
-      filmScrollScreens: 8,
       /** Results illustrations: base size grows with the visual's width */
       outcomeSize: 'clamp(13px, 1.55cqi, 17px)',
       outcomeIcon: '3.4em',
@@ -538,9 +536,6 @@ export const tokens = {
       boardIntroSec: 0.9,
       /** Story film: built this long after the case page mounts (past the card transition and the cover settling), or as soon as its chapter is in focus */
       filmBuildDelaySec: 2.4,
-      /** Scroll-driven story: how long the film takes to catch up with the scroll (GSAP scrub), and one swing of the scroll hint */
-      filmScrubSec: 0.5,
-      filmHintSec: 1.6,
       /** Case cover depth: each screen floats (yPercent, seconds per swing) */
       boardDriftPercent: 3,
       boardDriftSec: 7,

@@ -20,13 +20,7 @@ export interface ShowcaseVisuals {
     /** View transition name of the board's square stage (`[data-showcase-stage]`), the part that morphs */
     transitionName?: string
   }>
-  Story: ComponentType<{
-    story: CaseShowcase['story']
-    active: boolean
-    className?: string
-    /** The stretch of scroll that plays the film (motion allowed); without it the film plays on its own */
-    scrollTrack?: HTMLElement | null
-  }>
+  Story: ComponentType<{ story: CaseShowcase['story']; active: boolean; className?: string }>
   Outcomes: ComponentType<{ outcomes: CaseShowcase['outcomes']; active: boolean; className?: string }>
 }
 
